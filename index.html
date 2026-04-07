@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lected – System Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<style>
+:root{--b9:#0a1628;--b7:#102a52;--b5:#1e4d9a;--b4:#2563eb;--b3:#3b82f6;--b2:#93c5fd;--ok:#10b981;--er:#ef4444;--wa:#f59e0b;--pu:#7c3aed;--cy:#06b6d4}
+[data-theme=dark]{--bg:#0a0710;--s:#0f172a;--s2:#1c2333;--s3:#262d3d;--bd:#1e293b;--t1:#f8fafc;--t2:#94a3b8;--t3:#475569;--tbg:#0f172a}
+[data-theme=light]{--bg:#f1f5f9;--s:#ffffff;--s2:#f8fafc;--s3:#e2e8f0;--bd:#e2e8f0;--t1:#0f172a;--t2:#475569;--t3:#94a3b8;--tbg:#ffffff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;transition:background .25s,color .25s}
+
+/* TOPBAR */
+.topbar{background:var(--tbg);border-bottom:1px solid var(--bd);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-size:20px;font-weight:600;color:var(--t1);letter-spacing:-.5px}
+.logo span{color:var(--b3)}
+.logo-sub{font-size:11px;color:var(--t3);margin-left:10px;letter-spacing:.5px;text-transform:uppercase}
+.topbar-right{display:flex;align-items:center;gap:8px}
+
+/* THEME TOGGLE */
+.tt{width:40px;height:22px;background:var(--s3);border-radius:11px;position:relative;cursor:pointer;border:1px solid var(--bd);transition:all .25s;flex-shrink:0;display:flex;align-items:center;padding:0 4px}
+.tt-ic{font-size:12px;z-index:1}
+.tt::after{content:'';position:absolute;right:3px;width:14px;height:14px;background:var(--t1);border-radius:50%;transition:all .25s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+[data-theme=dark] .tt::after{right:auto;left:3px}
+[data-theme=light] .tt{background:var(--b4);border-color:var(--b4)}
+
+/* LANG TOGGLE */
+.lang-toggle{display:flex;gap:2px;background:var(--s2);padding:3px;border-radius:8px;border:1px solid var(--bd)}
+.lang-btn{padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--t3);font-family:'DM Sans',sans-serif;transition:all .15s;letter-spacing:.3px}
+.lang-btn.on{background:var(--s);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+
+/* TABS */
+.tabs-wrap{padding:20px 28px 0}
+.tabs{display:flex;gap:3px;background:var(--s2);padding:4px;border-radius:10px;width:fit-content;flex-wrap:wrap}
+.tab{padding:7px 18px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;color:var(--t2);transition:all .15s;border:none;background:none;font-family:'DM Sans',sans-serif}
+.tab.on{background:var(--s);color:var(--t1);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* CONTENT */
+.content{padding:22px 28px}
+.diagram-wrap{display:none}
+.diagram-wrap.on{display:block;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEADER */
+.diagram-header{margin-bottom:18px}
+.diagram-title{font-size:18px;font-weight:600;color:var(--t1);margin-bottom:5px}
+.diagram-desc{font-size:13.5px;color:var(--t2);line-height:1.6;max-width:740px}
+
+/* DIAGRAM CARD */
+.diagram-card{background:var(--s);border:1px solid var(--bd);border-radius:16px;padding:28px;overflow:auto;margin-bottom:22px}
+.mermaid-wrap{display:flex;justify-content:center}
+
+/* PRINCIPLES */
+.principles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:20px}
+.principle{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:11px}
+.p-num{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'DM Mono',monospace}
+.p-num.c1{background:rgba(239,68,68,.15);color:#ef4444}
+.p-num.c2{background:rgba(37,99,235,.15);color:#3b82f6}
+.p-num.c3{background:rgba(16,185,129,.15);color:#10b981}
+.p-num.c4{background:rgba(124,58,237,.15);color:#7c3aed}
+.p-num.c5{background:rgba(6,182,212,.15);color:#06b6d4}
+.p-title{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:3px}
+.p-desc{font-size:12px;color:var(--t2);line-height:1.5}
+
+/* BLOCKS */
+.blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:11px;margin-bottom:20px}
+.block{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:13px 15px}
+.block-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;font-family:'DM Mono',monospace}
+.bl-r{color:#ef4444}.bl-b{color:#3b82f6}.bl-g{color:#10b981}.bl-y{color:#f59e0b}
+.block-items{display:flex;flex-direction:column;gap:4px}
+.block-item{font-size:12px;color:var(--t2);padding:5px 9px;background:var(--s2);border-radius:6px;border-left:2px solid var(--bd)}
+.bi-r{border-color:#ef4444}.bi-b{border-color:#3b82f6}.bi-g{border-color:#10b981}.bi-y{border-color:#f59e0b}
+
+/* SIGNAL GRID */
+.signal-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:20px}
+.signal-card{background:var(--s);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.sig-hdr{padding:9px 13px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;font-family:'DM Mono',monospace}
+.sig-hdr.red{background:rgba(239,68,68,.1);color:#ef4444;border-bottom:1px solid rgba(239,68,68,.2)}
+.sig-hdr.grn{background:rgba(16,185,129,.1);color:#10b981;border-bottom:1px solid rgba(16,185,129,.2)}
+.sig-body{padding:11px 13px;font-family:'DM Mono',monospace;font-size:11.5px;color:var(--t2);line-height:1.9}
+.sk{color:var(--b2)}.vn{color:#a3e635}.vs{color:#fb923c}.va{color:var(--t3)}.vh{color:#f472b6}
+
+/* LEARNING FLOW */
+.learn-flow{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:8px;margin-bottom:20px}
+.learn-step{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:13px 15px;min-width:150px;flex-shrink:0}
+.ls-icon{font-size:18px;margin-bottom:5px}
+.ls-title{font-size:12.5px;font-weight:600;color:var(--t1);margin-bottom:2px}
+.ls-desc{font-size:11px;color:var(--t2);line-height:1.4}
+.learn-arr{display:flex;align-items:center;padding:0 6px;color:var(--t3);font-size:18px;flex-shrink:0;padding-top:18px}
+
+/* TAGLINE */
+.tagline{background:linear-gradient(135deg,var(--b9),var(--b7));border:1px solid var(--b5);border-radius:12px;padding:18px 24px;text-align:center}
+.tagline-text{font-size:14px;color:var(--b2);line-height:1.7;font-style:italic}
+.tagline-text strong{color:#fff;font-style:normal}
+
+@media(max-width:768px){
+  .topbar{padding:0 14px}
+  .tabs-wrap{padding:14px 14px 0}
+  .content{padding:14px}
+  .signal-grid{grid-template-columns:1fr}
+  .tabs{flex-wrap:wrap}
+  .diagram-card{padding:14px}
+  .logo-sub{display:none}
+  .topbar-right{gap:6px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div style="display:flex;align-items:center">
+    <div class="logo">Lec<span>ted</span></div>
+    <div class="logo-sub" id="logo-sub">System Architecture</div>
+  </div>
+  <div class="topbar-right">
+    <div class="lang-toggle">
+      <button class="lang-btn on" onclick="setLang('en',this)">EN</button>
+      <button class="lang-btn" onclick="setLang('lt',this)">LT</button>
+    </div>
+    <div class="tt" onclick="toggleTheme()"><span class="tt-ic" id="tt-ic">🌙</span></div>
+  </div>
+</header>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab on" onclick="showTab('decision',this)" id="tab-btn-1">1. Decision Flow</button>
+    <button class="tab" onclick="showTab('evidence',this)" id="tab-btn-2">2. Evidence Layer</button>
+    <button class="tab" onclick="showTab('learning',this)" id="tab-btn-3">3. Learning Loop</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- TAB 1: DECISION -->
+  <div class="diagram-wrap on" id="tab-decision">
+    <div class="diagram-header">
+      <div class="diagram-title" id="t1-title">How the system makes a diagnostic decision</div>
+      <div class="diagram-desc" id="t1-desc">Every input passes through ordered trust layers. Safety always wins. AI is only ever the last safe fallback — never the first answer.</div>
+    </div>
+
+    <div class="principles">
+      <div class="principle"><div class="p-num c1">1</div><div><div class="p-title" id="p1t">Safety Always Wins</div><div class="p-desc" id="p1d">Hard critical safety and semantic safety override everything — no exceptions.</div></div></div>
+      <div class="principle"><div class="p-num c2">2</div><div><div class="p-title" id="p2t">Deterministic First</div><div class="p-desc" id="p2d">Rules fire only after safety layers pass. Exact matches always preferred over fuzzy ones.</div></div></div>
+      <div class="principle"><div class="p-num c3">3</div><div><div class="p-title" id="p3t">Approved Knowledge > Raw History</div><div class="p-desc" id="p3d">Reviewed and approved KB is always trusted more than unreviewed resolved cases.</div></div></div>
+      <div class="principle"><div class="p-num c4">4</div><div><div class="p-title" id="p4t">AI is Last Resort</div><div class="p-desc" id="p4d">AI fallback activates only when all deterministic and trusted layers find nothing reliable.</div></div></div>
+      <div class="principle"><div class="p-num c5">5</div><div><div class="p-title" id="p5t">Every Answer is Explainable</div><div class="p-desc" id="p5d">Final response always includes trace, evidence, risk score, confidence, and telemetry.</div></div></div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="mermaid-wrap" id="diag1"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: EVIDENCE -->
+  <div class="diagram-wrap" id="tab-evidence">
+    <div class="diagram-header">
+      <div class="diagram-title" id="t2-title">How the system scales via the evidence layer</div>
+      <div class="diagram-desc" id="t2-desc">Each pipeline stage emits evidence signals. The aggregator resolves contradictions and computes composite confidence — giving every decision a full signal map.</div>
+    </div>
+
+    <div class="blocks">
+      <div class="block">
+        <div class="block-label bl-r" id="bl1">A – Safety Block</div>
+        <div class="block-items">
+          <div class="block-item bi-r" id="bi1a">Hard critical safety</div>
+          <div class="block-item bi-r" id="bi1b">Semantic safety</div>
+          <div class="block-item bi-r" id="bi1c">Electronic water risk</div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-label bl-b" id="bl2">B – Deterministic Block</div>
+        <div class="block-items">
+          <div class="block-item bi-b" id="bi2a">Normalize + Extract</div>
+          <div class="block-item bi-b" id="bi2b">Standard rules</div>
+          <div class="block-item bi-b" id="bi2c">Model-specific constraints</div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-label bl-g" id="bl3">C – Trusted Knowledge</div>
+        <div class="block-items">
+          <div class="block-item bi-g" id="bi3a">Approved KB</div>
+          <div class="block-item bi-g" id="bi3b">Approved closed-job</div>
+          <div class="block-item bi-g" id="bi3c">Source-enforced evidence</div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-label bl-y" id="bl4">D – Weak / Fallback</div>
+        <div class="block-items">
+          <div class="block-item bi-y" id="bi4a">Raw resolved_case</div>
+          <div class="block-item bi-y" id="bi4b">AI fallback</div>
+          <div class="block-item bi-y" id="bi4c">Unknown issue</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="signal-grid">
+      <div class="signal-card">
+        <div class="sig-hdr red" id="sig1-hdr">Safety Signal Example</div>
+        <div class="sig-body">
+          <span class="sk">"signal_type"</span>: <span class="vs">"safety_water_risk"</span>,<br>
+          <span class="sk">"confidence"</span>: <span class="vn">0.94</span>,<br>
+          <span class="sk">"source"</span>: <span class="vs">"global_electronic_water_risk"</span>,<br>
+          <span class="sk">"priority"</span>: <span class="vn">1000</span>,<br>
+          <span class="sk">"applies_to_model"</span>: <span class="va">null</span>,<br>
+          <span class="sk">"supports"</span>: [<span class="vs">"critical_safety_issue"</span>],<br>
+          <span class="sk">"contradicts"</span>: <span class="va">[]</span>
+        </div>
+      </div>
+      <div class="signal-card">
+        <div class="sig-hdr grn" id="sig2-hdr">Trusted Knowledge Signal Example</div>
+        <div class="sig-body">
+          <span class="sk">"signal_type"</span>: <span class="vs">"model_specific_match"</span>,<br>
+          <span class="sk">"confidence"</span>: <span class="vn">0.88</span>,<br>
+          <span class="sk">"source"</span>: <span class="vs">"approved_closed_job"</span>,<br>
+          <span class="sk">"priority"</span>: <span class="vn">700</span>,<br>
+          <span class="sk">"applies_to_model"</span>: <span class="vs">"KHII 800"</span>,<br>
+          <span class="sk">"supports"</span>: [<span class="vs">"cutter_contamination"</span>],<br>
+          <span class="sk">"contradicts"</span>: [<span class="vh">"bronze_bushing_fix"</span>]
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="mermaid-wrap" id="diag2"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: LEARNING -->
+  <div class="diagram-wrap" id="tab-learning">
+    <div class="diagram-header">
+      <div class="diagram-title" id="t3-title">How the system learns from closed faults</div>
+      <div class="diagram-desc" id="t3-desc">The system never learns from its own generated text. Every knowledge update requires a real fault, a technician closure, a root cause, and a human approval.</div>
+    </div>
+
+    <div class="learn-flow">
+      <div class="learn-step"><div class="ls-icon">🔧</div><div class="ls-title" id="ls1t">Real Fault</div><div class="ls-desc" id="ls1d">Original fault from technician</div></div>
+      <div class="learn-arr">→</div>
+      <div class="learn-step"><div class="ls-icon">🤖</div><div class="ls-title" id="ls2t">Diagnosis</div><div class="ls-desc" id="ls2d">Full diagnostic pipeline runs</div></div>
+      <div class="learn-arr">→</div>
+      <div class="learn-step"><div class="ls-icon">✅</div><div class="ls-title" id="ls3t">Job Closed</div><div class="ls-desc" id="ls3d">Technician adds real root cause</div></div>
+      <div class="learn-arr">→</div>
+      <div class="learn-step"><div class="ls-icon">👁️</div><div class="ls-title" id="ls4t">Governance Review</div><div class="ls-desc" id="ls4d">Human reviews KB / safety candidate</div></div>
+      <div class="learn-arr">→</div>
+      <div class="learn-step"><div class="ls-icon">🧠</div><div class="ls-title" id="ls5t">Approved Memory</div><div class="ls-desc" id="ls5d">Only then used in future diagnosis</div></div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="mermaid-wrap" id="diag3"></div>
+    </div>
+
+    <div class="tagline">
+      <div class="tagline-text" id="tagline-text">
+        <strong>Safety-first diagnostic workflow engine</strong> with governed learning, explainable evidence,<br>
+        deterministic trust ordering, and <strong>AI only as the last safe fallback.</strong>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── TRANSLATIONS ──
+const i18n = {
+  en: {
+    logoSub: 'System Architecture',
+    tab1: '1. Decision Flow',
+    tab2: '2. Evidence Layer',
+    tab3: '3. Learning Loop',
+    t1Title: 'How the system makes a diagnostic decision',
+    t1Desc: 'Every input passes through ordered trust layers. Safety always wins. AI is only ever the last safe fallback — never the first answer.',
+    t2Title: 'How the system scales via the evidence layer',
+    t2Desc: 'Each pipeline stage emits evidence signals. The aggregator resolves contradictions and computes composite confidence — giving every decision a full signal map.',
+    t3Title: 'How the system learns from closed faults',
+    t3Desc: 'The system never learns from its own generated text. Every knowledge update requires a real fault, a technician closure, a root cause, and a human approval.',
+    p1t: 'Safety Always Wins', p1d: 'Hard critical safety and semantic safety override everything — no exceptions.',
+    p2t: 'Deterministic First', p2d: 'Rules fire only after safety layers pass. Exact matches always preferred over fuzzy ones.',
+    p3t: 'Approved Knowledge > Raw History', p3d: 'Reviewed and approved KB is always trusted more than unreviewed resolved cases.',
+    p4t: 'AI is Last Resort', p4d: 'AI fallback activates only when all deterministic and trusted layers find nothing reliable.',
+    p5t: 'Every Answer is Explainable', p5d: 'Final response always includes trace, evidence, risk score, confidence, and telemetry.',
+    bl1: 'A – Safety Block', bl2: 'B – Deterministic Block', bl3: 'C – Trusted Knowledge', bl4: 'D – Weak / Fallback',
+    bi1a: 'Hard critical safety', bi1b: 'Semantic safety', bi1c: 'Electronic water risk',
+    bi2a: 'Normalize + Extract', bi2b: 'Standard rules', bi2c: 'Model-specific constraints',
+    bi3a: 'Approved KB', bi3b: 'Approved closed-job', bi3c: 'Source-enforced evidence',
+    bi4a: 'Raw resolved_case', bi4b: 'AI fallback', bi4c: 'Unknown issue',
+    sig1: 'Safety Signal Example', sig2: 'Trusted Knowledge Signal Example',
+    ls1t: 'Real Fault', ls1d: 'Original fault from technician',
+    ls2t: 'Diagnosis', ls2d: 'Full diagnostic pipeline runs',
+    ls3t: 'Job Closed', ls3d: 'Technician adds real root cause',
+    ls4t: 'Governance Review', ls4d: 'Human reviews KB / safety candidate',
+    ls5t: 'Approved Memory', ls5d: 'Only then used in future diagnosis',
+    tagline: '<strong>Safety-first diagnostic workflow engine</strong> with governed learning, explainable evidence,<br>deterministic trust ordering, and <strong>AI only as the last safe fallback.</strong>'
+  },
+  lt: {
+    logoSub: 'Sistemos Architektūra',
+    tab1: '1. Sprendimų Srautas',
+    tab2: '2. Įrodymų Sluoksnis',
+    tab3: '3. Mokymosi Ciklas',
+    t1Title: 'Kaip sistema priima diagnostinį sprendimą',
+    t1Desc: 'Kiekvienas įvestis eina per tvarkingus pasitikėjimo sluoksnius. Saugumas visada laimi. AI visada yra tik paskutinis saugus rezervas — niekada pirmas atsakytojas.',
+    t2Title: 'Kaip sistema masto per įrodymų sluoksnį',
+    t2Desc: 'Kiekvienas pipeline etapas išmeta įrodymų signalus. Agregatorius sprendžia prieštaravimus ir skaičiuoja kompozitinį pasitikėjimą — suteikdamas kiekvienam sprendimui pilną signalų žemėlapį.',
+    t3Title: 'Kaip sistema mokosi iš uždarytų gedimų',
+    t3Desc: 'Sistema niekada nesimoko iš savo pačios sugeneruoto teksto. Kiekvienam žinių atnaujinimui reikia realaus gedimo, techniko uždarymo, tikrosios priežasties ir žmogaus patvirtinimo.',
+    p1t: 'Saugumas Visada Laimi', p1d: 'Kritinis ir semantinis saugumas viršija viską — jokių išimčių.',
+    p2t: 'Deterministinis Pirmiau', p2d: 'Taisyklės veikia tik po saugumo sluoksnių. Tikslūs atitikmenys visada pirmenybė prieš neaiškius.',
+    p3t: 'Patvirtintos Žinios > Neapdorota Istorija', p3d: 'Peržiūrėta ir patvirtinta KB visada patikimesnė nei neperžiūrėti atvejai.',
+    p4t: 'AI – Paskutinė Priemonė', p4d: 'AI rezervas aktyvuojamas tik tada, kai visi deterministiniai ir patikimi sluoksniai neranda nieko patikimo.',
+    p5t: 'Kiekvienas Atsakymas Paaiškinamas', p5d: 'Galutinis atsakymas visada turi trace, įrodymus, rizikos balą, pasitikėjimą ir telemetriją.',
+    bl1: 'A – Saugumo Blokas', bl2: 'B – Deterministinis Blokas', bl3: 'C – Patikimos Žinios', bl4: 'D – Silpni / Rezerviniai',
+    bi1a: 'Kritinis saugumas', bi1b: 'Semantinis saugumas', bi1c: 'Elektronikos vandens rizika',
+    bi2a: 'Normalizavimas + Išskyrimas', bi2b: 'Standartinės taisyklės', bi2c: 'Modelio apribojimai',
+    bi3a: 'Patvirtinta KB', bi3b: 'Patvirtintas uždarytas darbas', bi3c: 'Šaltinio patvirtinti įrodymai',
+    bi4a: 'Neapdorotas resolved_case', bi4b: 'AI rezervas', bi4c: 'Nežinoma problema',
+    sig1: 'Saugumo Signalo Pavyzdys', sig2: 'Patikimų Žinių Signalo Pavyzdys',
+    ls1t: 'Realus Gedimas', ls1d: 'Originalus gedimas iš technikų',
+    ls2t: 'Diagnostika', ls2d: 'Pilnas diagnostikos pipeline',
+    ls3t: 'Darbas Uždarytas', ls3d: 'Technikas prideda tikrą priežastį',
+    ls4t: 'Valdymo Peržiūra', ls4d: 'Žmogus peržiūri KB / saugumo kandidatą',
+    ls5t: 'Patvirtinta Atmintis', ls5d: 'Tik tada naudojama būsimose diagnostikose',
+    tagline: '<strong>Saugumu paremtas diagnostikos workflow variklis</strong> su valdoma mokymosi sistema, paaiškinamais įrodymais,<br>deterministine pasitikėjimo tvarka ir <strong>AI tik kaip paskutiniu saugiu rezervu.</strong>'
+  }
+};
+
+// ── STATE ──
+let currentLang = localStorage.getItem('lang') || 'en';
+let currentTheme = localStorage.getItem('lt') || 'dark';
+let diagramsRendered = false;
+
+// ── INIT ──
+document.documentElement.setAttribute('data-theme', currentTheme);
+document.documentElement.setAttribute('data-lang', currentLang);
+document.getElementById('tt-ic').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+document.querySelector(`.lang-btn[onclick*="${currentLang}"]`).classList.add('on');
+
+function applyLang(lang) {
+  const t = i18n[lang];
+  const ids = ['logoSub','t1Title','t1Desc','t2Title','t2Desc','t3Title','t3Desc',
+    'p1t','p1d','p2t','p2d','p3t','p3d','p4t','p4d','p5t','p5d',
+    'bl1','bl2','bl3','bl4',
+    'bi1a','bi1b','bi1c','bi2a','bi2b','bi2c','bi3a','bi3b','bi3c','bi4a','bi4b','bi4c',
+    'ls1t','ls1d','ls2t','ls2d','ls3t','ls3d','ls4t','ls4d','ls5t','ls5d'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el && t[id]) el.textContent = t[id];
+  });
+  // innerHTML for tagline
+  const tg = document.getElementById('tagline-text');
+  if(tg) tg.innerHTML = t.tagline;
+  // signal headers
+  const s1 = document.getElementById('sig1-hdr');
+  const s2 = document.getElementById('sig2-hdr');
+  if(s1) s1.textContent = t.sig1;
+  if(s2) s2.textContent = t.sig2;
+  // tabs
+  document.getElementById('tab-btn-1').textContent = t.tab1;
+  document.getElementById('tab-btn-2').textContent = t.tab2;
+  document.getElementById('tab-btn-3').textContent = t.tab3;
+  // logo sub
+  document.getElementById('logo-sub').textContent = t.logoSub;
+}
+
+function setLang(lang, btn) {
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  document.documentElement.setAttribute('data-lang', lang);
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  applyLang(lang);
+}
+
+function toggleTheme() {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  localStorage.setItem('lt', currentTheme);
+  document.getElementById('tt-ic').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.diagram-wrap').forEach(d => d.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('tab-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ── MERMAID ──
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  themeVariables: {
+    background: '#0a0710',
+    primaryColor: '#111827',
+    primaryTextColor: '#f8fafc',
+    primaryBorderColor: '#22d3ee',
+    lineColor: '#475569',
+    secondaryColor: '#172554',
+    secondaryTextColor: '#e2e8f0',
+    secondaryBorderColor: '#38bdf8',
+    tertiaryColor: '#3f1d2e',
+    tertiaryTextColor: '#fdf2f8',
+    tertiaryBorderColor: '#f472b6',
+    fontSize: '13px'
+  }
+});
+
+const diagrams = {
+  en: {
+    d1: `flowchart TD
+    A["🧑 User Input"] --> B["Normalize Issue"]
+    B --> C["Extract Signals"]
+    C --> D["⚡ Hard Critical Safety"]
+    D -->|Matched| D1["🔴 CRITICAL SAFETY RESPONSE"]
+    D -->|No exact match| E["Environment Inference"]
+    E --> F["Semantic Safety"]
+    F --> G["Global Electronic Water Risk"]
+    G --> H["Safety Decision"]
+    H -->|Matched| H1["🟠 SAFETY RESPONSE"]
+    H -->|No safety override| I["Standard Deterministic Rules"]
+    I -->|Matched| I1["🟡 RULE RESPONSE"]
+    I -->|No match| J["Approved Closed-Job"]
+    J -->|Matched| J1["🟢 CLOSED-JOB RESPONSE"]
+    J -->|No match| K["Approved Knowledge Base"]
+    K -->|Matched| K1["🟢 KB RESPONSE"]
+    K -->|No match| L["Source-Enforced Evidence"]
+    L -->|Matched| L1["🟢 SOURCE RESPONSE"]
+    L -->|No match| M["Raw Resolved Case"]
+    M -->|Exact model + strong evidence| M1["🔵 RAW RESOLVED-CASE RESPONSE"]
+    M -->|No valid match| N["🤖 Safe AI Fallback"]
+    N -->|Reliable enough| N1["🟣 AI RESPONSE"]
+    N -->|Weak / uncertain| O["⚪ Unknown Issue"]
+    D1 --> P["🏁 Final Response Builder"]
+    H1 --> P
+    I1 --> P
+    J1 --> P
+    K1 --> P
+    L1 --> P
+    M1 --> P
+    N1 --> P
+    O --> P
+    P --> Q["Response + Explainability + Trace + Evidence + Risk + Confidence + Telemetry"]`,
+    d2: `flowchart LR
+    A["Pipeline Stage"] --> B["Emit Evidence Signal"]
+    B --> C["Evidence Store"]
+    C --> D["✅ Supporting Evidence"]
+    C --> E["❌ Rejected Evidence"]
+    C --> F["⚠️ Contradictions"]
+    D --> G["Final Decision Resolver"]
+    E --> G
+    F --> G
+    G --> H["Composite Confidence Engine"]
+    G --> I["Evidence Summary"]
+    H --> J["Confidence Score + Level"]
+    I --> K["Top Supporting / Rejected / Decision Path"]
+    J --> L["Final Builder"]
+    K --> L
+    L --> M["✨ Explainable Answer"]`,
+    d3: `flowchart TD
+    A["Diagnosis Result"] --> B["Saved to History"]
+    B --> C["Technician Closes Job"]
+    C --> D["Closed-Job Review"]
+    C --> E["KB Candidate"]
+    C --> F["Safety Candidate"]
+    D --> G{"Review Action"}
+    E --> H{"Candidate Review"}
+    F --> I{"Safety Governance"}
+    G -->|Approve Closed Job| J["✅ Approved Closed-Job Memory"]
+    G -->|Approve KB| K["✅ Approved Knowledge Base"]
+    G -->|Approve Rule| L["Rule Validation Gate"]
+    G -->|Reject| M["❌ Rejected"]
+    H -->|Approve| K
+    H -->|Reject| N["❌ Rejected KB"]
+    I -->|Approve| O["🛡️ Promoted Safety Rule"]
+    I -->|Reject| P["❌ Rejected Safety"]
+    L -->|Valid| Q["⚡ Active Deterministic Rule"]
+    L -->|Rejected| R["💡 Replacement Suggestion"]
+    J --> S["🧠 Used in Future Diagnosis"]
+    K --> S
+    O --> S
+    Q --> S`
+  },
+  lt: {
+    d1: `flowchart TD
+    A["🧑 Vartotojo įvestis"] --> B["Normalizavimas"]
+    B --> C["Signalų išskyrimas"]
+    C --> D["⚡ Kritinis saugumas"]
+    D -->|Atitiko| D1["🔴 KRITINIS SAUGUMO ATSAKYMAS"]
+    D -->|Neatitiko| E["Aplinkos inferavimas"]
+    E --> F["Semantinis saugumas"]
+    F --> G["Elektronikos vandens rizika"]
+    G --> H["Saugumo sprendimas"]
+    H -->|Atitiko| H1["🟠 SAUGUMO ATSAKYMAS"]
+    H -->|Nėra saugumo| I["Deterministinės taisyklės"]
+    I -->|Atitiko| I1["🟡 TAISYKLĖS ATSAKYMAS"]
+    I -->|Neatitiko| J["Patvirtintas uždarytas darbas"]
+    J -->|Atitiko| J1["🟢 UŽDARYTO DARBO ATSAKYMAS"]
+    J -->|Neatitiko| K["Patvirtinta žinių bazė"]
+    K -->|Atitiko| K1["🟢 KB ATSAKYMAS"]
+    K -->|Neatitiko| L["Šaltinio įrodymai"]
+    L -->|Atitiko| L1["🟢 ŠALTINIO ATSAKYMAS"]
+    L -->|Neatitiko| M["Neapdorotas resolved_case"]
+    M -->|Tikslus modelis + stiprūs įrodymai| M1["🔵 NEAPDOROTO ATVEJO ATSAKYMAS"]
+    M -->|Nėra tinkamo| N["🤖 Saugus AI rezervas"]
+    N -->|Pakankamai patikimas| N1["🟣 AI ATSAKYMAS"]
+    N -->|Silpnas / neaiškus| O["⚪ Nežinoma problema"]
+    D1 --> P["🏁 Galutinis atsakymų kūrėjas"]
+    H1 --> P
+    I1 --> P
+    J1 --> P
+    K1 --> P
+    L1 --> P
+    M1 --> P
+    N1 --> P
+    O --> P
+    P --> Q["Atsakymas + Paaiškinimas + Trace + Įrodymai + Rizika + Pasitikėjimas + Telemetrija"]`,
+    d2: `flowchart LR
+    A["Pipeline etapas"] --> B["Įrodymo signalas"]
+    B --> C["Įrodymų saugykla"]
+    C --> D["✅ Patvirtinantys įrodymai"]
+    C --> E["❌ Atmesti įrodymai"]
+    C --> F["⚠️ Prieštaravimai"]
+    D --> G["Galutinis sprendimų sprendėjas"]
+    E --> G
+    F --> G
+    G --> H["Kompozitinio pasitikėjimo variklis"]
+    G --> I["Įrodymų santrauka"]
+    H --> J["Pasitikėjimo balas + lygis"]
+    I --> K["Stipriausi / Atmesti / Sprendimo kelias"]
+    J --> L["Galutinis kūrėjas"]
+    K --> L
+    L --> M["✨ Paaiškinamas atsakymas"]`,
+    d3: `flowchart TD
+    A["Diagnostikos rezultatas"] --> B["Išsaugoma istorijoje"]
+    B --> C["Technikas uždaro darbą"]
+    C --> D["Uždaryto darbo peržiūra"]
+    C --> E["KB kandidatas"]
+    C --> F["Saugumo kandidatas"]
+    D --> G{"Peržiūros veiksmas"}
+    E --> H{"Kandidato peržiūra"}
+    F --> I{"Saugumo valdymas"}
+    G -->|Patvirtinti uždarytas darbas| J["✅ Patvirtinta uždaryto darbo atmintis"]
+    G -->|Patvirtinti KB| K["✅ Patvirtinta žinių bazė"]
+    G -->|Patvirtinti taisyklę| L["Taisyklės validavimo vartai"]
+    G -->|Atmesti| M["❌ Atmesta"]
+    H -->|Patvirtinti| K
+    H -->|Atmesti| N["❌ Atmestas KB kandidatas"]
+    I -->|Patvirtinti| O["🛡️ Paaukštinta saugumo taisyklė"]
+    I -->|Atmesti| P["❌ Atmestas saugumo kandidatas"]
+    L -->|Tinkama| Q["⚡ Aktyvi deterministinė taisyklė"]
+    L -->|Atmesta| R["💡 Pakaitinės taisyklės pasiūlymas"]
+    J --> S["🧠 Naudojama būsimose diagnostikose"]
+    K --> S
+    O --> S
+    Q --> S`
+  }
+};
+
+async function renderDiagrams(lang) {
+  const d = diagrams[lang];
+  const pairs = [
+    { id: 'diag1', code: d.d1, uid: `d1_${lang}_${Date.now()}` },
+    { id: 'diag2', code: d.d2, uid: `d2_${lang}_${Date.now()}` },
+    { id: 'diag3', code: d.d3, uid: `d3_${lang}_${Date.now()}` }
+  ];
+  for (const p of pairs) {
+    const el = document.getElementById(p.id);
+    if (el) {
+      try {
+        const { svg } = await mermaid.render(p.uid, p.code);
+        el.innerHTML = svg;
+      } catch(e) {
+        el.innerHTML = '<p style="color:#ef4444;font-size:12px;padding:10px">Diagram render error</p>';
+      }
+    }
+  }
+}
+
+// INIT
+applyLang(currentLang);
+renderDiagrams(currentLang);
+
+// Re-render on language change
+const origSetLang = setLang;
+window.setLang = function(lang, btn) {
+  origSetLang(lang, btn);
+  renderDiagrams(lang);
+};
+</script>
+</body>
+</html>
